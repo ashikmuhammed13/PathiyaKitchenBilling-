@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Kanachur Ayurveda — Login</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{--g:#2D6A4F;--g2:#52B788;--red:#C1292E;--cream:#F9F5F0;--bd:#D4E8DA;--tx:#2C3E35;--t2:#6B7C74;}
+body{font-family:'Inter',sans-serif;background:var(--cream);min-height:100vh;display:flex;align-items:center;justify-content:center;-webkit-app-region:drag;}
+.wrap{display:flex;width:860px;max-width:96vw;min-height:540px;background:#fff;border-radius:22px;box-shadow:0 20px 60px rgba(45,106,79,0.13);overflow:hidden;border:1px solid var(--bd);-webkit-app-region:no-drag;}
+/* LEFT */
+.left{flex:1;background:linear-gradient(145deg,#1B4332,#2D6A4F,#40916C,#52B788);padding:42px 34px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;}
+.left::before{content:'';position:absolute;top:-80px;right:-80px;width:240px;height:240px;background:rgba(255,255,255,0.05);border-radius:50%;}
+.left::after{content:'';position:absolute;bottom:-60px;left:-60px;width:180px;height:180px;background:rgba(255,255,255,0.04);border-radius:50%;}
+.logo-area{position:relative;z-index:1;}
+.logo-box{width:62px;height:62px;background:rgba(255,255,255,0.15);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:32px;margin-bottom:16px;border:1px solid rgba(255,255,255,0.2);}
+.brand{font-family:'Playfair Display',serif;font-size:26px;font-weight:700;line-height:1.2;margin-bottom:4px;}
+.brand .r{color:#ff002f;} .brand .g{color:#1bdd1b;}
+.brand-sub{font-size:9.5px;letter-spacing:2.5px;color:rgba(255,255,255,0.55);text-transform:uppercase;margin-bottom:18px;}
+.tagline{color:rgba(255,255,255,0.78);font-size:13px;line-height:1.7;font-weight:300;}
+.feats{position:relative;z-index:1;}
+.feat{display:flex;align-items:center;gap:9px;color:rgba(255,255,255,0.78);font-size:13px;margin-bottom:10px;}
+.fd{width:6px;height:6px;background:rgba(255,255,255,0.5);border-radius:50%;min-width:6px;}
+.btm{position:relative;z-index:1;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.15);border-radius:10px;padding:11px 14px;}
+.btm-l{color:rgba(255,255,255,0.55);font-size:9.5px;letter-spacing:1px;text-transform:uppercase;margin-bottom:2px;}
+.btm-v{color:#fff;font-size:12px;font-weight:500;}
+/* RIGHT */
+.right{flex:1;padding:46px 42px;display:flex;flex-direction:column;justify-content:center;background:#FDFAF7;}
+.fh{margin-bottom:26px;}
+.ftitle{font-family:'Playfair Display',serif;font-size:24px;font-weight:700;color:var(--tx);margin-bottom:5px;}
+.fsub{font-size:13px;color:var(--t2);}
+/* server box */
+.srv-box{background:var(--cream);border:1px solid var(--bd);border-radius:9px;padding:11px 13px;margin-bottom:18px;}
+.srv-lbl{font-size:10px;color:var(--t2);font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;}
+.srv-row{display:flex;gap:7px;}
+.srv-inp{flex:1;padding:7px 11px;border:1.5px solid var(--bd);border-radius:7px;font-size:12.5px;font-family:'Inter',sans-serif;outline:none;color:var(--tx);background:#fff;}
+.srv-inp:focus{border-color:var(--g2);}
+.srv-btn{padding:7px 13px;background:var(--g);color:#fff;border:none;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;}
+.srv-btn:hover{background:#1B4332;}
+/* fields */
+.field{margin-bottom:17px;}
+label{display:block;font-size:11px;font-weight:700;color:var(--tx);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px;}
+.iw{position:relative;}
+.ii{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:15px;opacity:0.4;pointer-events:none;}
+input[type=email],input[type=password]{width:100%;padding:12px 13px 12px 41px;font-size:14px;font-family:'Inter',sans-serif;border:2px solid var(--bd);border-radius:10px;background:#fff;color:var(--tx);outline:none;transition:all 0.2s;}
+input:focus{border-color:var(--g2);box-shadow:0 0 0 3px rgba(82,183,136,0.11);}
+input::placeholder{color:#B8CCBF;}
+.tpw{position:absolute;right:12px;top:50%;transform:translateY(-50%);cursor:pointer;font-size:15px;opacity:0.38;user-select:none;}
+.btn-login{width:100%;padding:13px;background:linear-gradient(135deg,var(--g),var(--g2));color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:600;font-family:'Inter',sans-serif;cursor:pointer;transition:all 0.25s;box-shadow:0 4px 12px rgba(45,106,79,0.25);margin-top:4px;}
+.btn-login:hover{transform:translateY(-2px);box-shadow:0 7px 20px rgba(45,106,79,0.3);}
+.btn-login:disabled{opacity:0.7;cursor:default;transform:none;}
+.err-box{background:#FDEAEB;border:1px solid #F5C6C8;border-radius:8px;padding:9px 13px;font-size:12.5px;color:var(--red);margin-top:12px;display:none;}
+.foot{text-align:center;margin-top:16px;font-size:11px;color:var(--t2);}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- LEFT PANEL -->
+  <div class="left">
+    <div class="logo-area">
+      <div class="logo-box">🌿</div>
+      <div class="brand"><span class="r">KANACHUR</span><br><span class="g">AYURVEDA</span></div>
+      <div class="brand-sub">Pathiya Kitchen</div>
+      <p class="tagline">Nourishing body and soul with ancient Ayurvedic wisdom. Healing through food.</p>
+    </div>
+    <div class="feats">
+      <div class="feat"><div class="fd"></div>Sattvic &amp; Healing Cuisine</div>
+      <div class="feat"><div class="fd"></div>Doctor Recommended Pathiya Meals</div>
+      <div class="feat"><div class="fd"></div>Multi-Device Billing &amp; Sync</div>
+      <div class="feat"><div class="fd"></div>Real-Time Dashboard Reports</div>
+    </div>
+    <div class="btm">
+      <div class="btm-l">Billing System</div>
+      <div class="btm-v" id="btmDate">Pathiya Kitchen Manager v2.0</div>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="right">
+    <div class="fh">
+      <h2 class="ftitle">Welcome Back 🌱</h2>
+      <p class="fsub">Sign in to manage your Pathiya Kitchen</p>
+    </div>
+
+    <div class="srv-box">
+      <div class="srv-lbl">🔌 Server Address</div>
+      <div class="srv-row">
+        <input class="srv-inp" id="srvUrl" value="http://localhost:5000" placeholder="http://SERVER_IP:5000">
+        <button class="srv-btn" onclick="testServer()">Test</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Email</label>
+      <div class="iw">
+        <span class="ii">✉️</span>
+        <input type="email" id="email" placeholder="your@email.com" autocomplete="username">
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Password</label>
+      <div class="iw">
+        <span class="ii">🔒</span>
+        <input type="password" id="password" placeholder="Your password" autocomplete="current-password">
+        <span class="tpw" id="tpw" onclick="togglePw()">👁️</span>
+      </div>
+    </div>
+
+    <button class="btn-login" id="loginBtn" onclick="handleLogin()">Sign In to Kitchen</button>
+    <div class="err-box" id="errBox"></div>
+    <p class="foot">🌿 Kanachur Ayurveda — Healing through Nature &amp; Food</p>
+  </div>
+</div>
+
+<script>
+const getServer = () => document.getElementById('srvUrl').value.replace(/\/+$/,'');
+
+async function testServer() {
+  try {
+    const r = await fetch(getServer() + '/api/health', { signal: AbortSignal.timeout(3000) });
+    alert(r.ok ? '✅ Server reachable!' : '❌ Server error');
+  } catch { alert('❌ Cannot reach server. Check IP / port.'); }
+}
+
+function togglePw() {
+  const p = document.getElementById('password');
+  const t = document.getElementById('tpw');
+  p.type = p.type === 'password' ? 'text' : 'password';
+  t.textContent = p.type === 'password' ? '👁️' : '🙈';
+}
+
+function showErr(msg) {
+  const e = document.getElementById('errBox');
+  e.textContent = '❌ ' + msg; e.style.display = 'block';
+}
+function hideErr() { document.getElementById('errBox').style.display = 'none'; }
+
+async function handleLogin() {
+  hideErr();
+  const email    = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+  if (!email || !password) { showErr('Please enter email and password.'); return; }
+
+  const btn = document.getElementById('loginBtn');
+  btn.textContent = '⏳ Signing in…'; btn.disabled = true;
+
+  try {
+    const res  = await fetch(getServer() + '/api/auth/login', {
+      method : 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body   : JSON.stringify({ email, password }),
+      signal : AbortSignal.timeout(6000),
+    });
+    const data = await res.json();
+    if (!res.ok) { showErr(data.message || 'Login failed'); return; }
+
+    localStorage.setItem('ka_token',  data.token);
+    localStorage.setItem('ka_user',   JSON.stringify(data.user));
+    localStorage.setItem('ka_server', getServer());
+
+    const page = ['admin','superadmin'].includes(data.user.role) ? 'admin.html' : 'staff.html';
+    window.eAPI.navigate(page);
+  } catch (e) {
+    showErr('Cannot connect. Make sure the server is running and the address is correct.');
+  } finally {
+    btn.textContent = 'Sign In to Kitchen'; btn.disabled = false;
+  }
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Enter') handleLogin(); });
+
+// Restore saved server
+const sv = localStorage.getItem('ka_server');
+if (sv) document.getElementById('srvUrl').value = sv;
+
+document.getElementById('btmDate').textContent =
+  'Pathiya Kitchen — ' + new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+</script>
+</body>
+</html>

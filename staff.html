@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Kanachur — Staff Billing</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{--g:#2D6A4F;--g2:#40916C;--g3:#52B788;--gp:#D8F3DC;--red:#C1292E;--rp:#FDEAEB;--cream:#F7F4F0;--white:#fff;--sb:#1B3A2D;--tx:#1E2D25;--t2:#5A7468;--bd:#D9EDE1;--sh:rgba(27,58,45,0.12);}
+body{font-family:'Inter',sans-serif;background:var(--cream);color:var(--tx);display:flex;min-height:100vh;overflow-x:hidden;-webkit-app-region:no-drag;}
+/* SIDEBAR */
+.sidebar{width:220px;min-height:100vh;background:var(--sb);display:flex;flex-direction:column;position:fixed;left:0;top:0;z-index:100;box-shadow:4px 0 20px rgba(0,0,0,0.14);}
+.sb-logo{padding:22px 18px 16px;border-bottom:1px solid rgba(255,255,255,0.07);}
+.sb-leaf{font-size:24px;margin-bottom:5px;}
+.sb-brand{font-family:'Playfair Display',serif;font-size:14px;font-weight:700;color:#1bdd1b;}
+.sb-brand span{color:#ff0000;}
+.sb-sub{font-size:9px;letter-spacing:2px;color:rgba(255,255,255,0.38);text-transform:uppercase;margin-top:2px;}
+.user-badge{margin:12px 12px 0;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:10px 11px;display:flex;align-items:center;gap:9px;}
+.u-av{width:34px;height:34px;background:linear-gradient(135deg,var(--g3),var(--g2));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;min-width:34px;}
+.u-name{font-size:13px;font-weight:600;color:#fff;}
+.u-role{font-size:10px;color:rgba(255,255,255,0.44);letter-spacing:0.4px;}
+.sb-nav{flex:1;padding:16px 10px;display:flex;flex-direction:column;gap:3px;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:10px;cursor:pointer;transition:all 0.22s;color:rgba(255,255,255,0.62);font-size:13px;font-weight:500;}
+.nav-item:hover{background:rgba(255,255,255,0.07);color:#fff;}
+.nav-item.active{background:linear-gradient(135deg,var(--g2),var(--g3));color:#fff;box-shadow:0 4px 10px rgba(64,145,108,0.3);}
+.ni{font-size:16px;min-width:18px;text-align:center;}
+.sb-btm{padding:12px 10px;}
+.logout-btn{width:100%;display:flex;align-items:center;gap:9px;padding:11px 12px;background:rgba(193,41,46,0.12);border:1px solid rgba(193,41,46,0.2);border-radius:10px;color:#FF8FA3;font-size:13px;font-weight:600;cursor:pointer;transition:all 0.25s;font-family:'Inter',sans-serif;}
+.logout-btn:hover{background:rgba(193,41,46,0.24);color:#fff;}
+/* MAIN */
+.main{margin-left:220px;flex:1;display:flex;flex-direction:column;}
+.topbar{background:var(--white);border-bottom:1px solid var(--bd);padding:0 26px;height:62px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 1px 4px var(--sh);position:sticky;top:0;z-index:50;}
+.tb-l h1{font-size:17px;font-weight:700;} .tb-l p{font-size:11px;color:var(--t2);margin-top:1px;}
+.tb-r{display:flex;align-items:center;gap:10px;}
+.tb-time{font-size:11.5px;color:var(--t2);background:var(--cream);padding:5px 11px;border-radius:8px;border:1px solid var(--bd);}
+.pill{display:flex;align-items:center;gap:6px;background:var(--gp);border:1px solid var(--bd);border-radius:20px;padding:4px 11px 4px 5px;}
+.p-av{width:24px;height:24px;background:linear-gradient(135deg,var(--g),var(--g3));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;}
+.p-tx{font-size:11.5px;font-weight:600;color:var(--g);}
+/* PAGES */
+.page{display:none;padding:22px 26px;animation:fadeUp 0.3s ease;}
+.page.active{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+.card{background:var(--white);border-radius:14px;border:1px solid var(--bd);box-shadow:0 1px 4px var(--sh);}
+.card-head{padding:16px 20px 12px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;}
+.card-title{font-size:14.5px;font-weight:700;}
+.card-body{padding:18px 20px;}
+/* DASHBOARD STATS */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px;}
+.stat{background:var(--white);border-radius:13px;padding:18px;border:1px solid var(--bd);box-shadow:0 1px 4px var(--sh);transition:all 0.25s;}
+.stat:hover{transform:translateY(-2px);}
+.s-icon{font-size:22px;margin-bottom:9px;}
+.s-lbl{font-size:10.5px;color:var(--t2);font-weight:600;text-transform:uppercase;letter-spacing:0.4px;margin-bottom:3px;}
+.s-val{font-size:24px;font-weight:800;margin-bottom:2px;}
+.s-note{font-size:11px;color:var(--t2);}
+/* BAR CHART */
+.bar-chart{display:flex;align-items:flex-end;gap:8px;height:130px;padding:6px 0 0;}
+.bw{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;}
+.bar{width:100%;border-radius:5px 5px 0 0;background:linear-gradient(180deg,var(--g3),var(--g));min-width:20px;cursor:pointer;}
+.bar:hover{opacity:0.8;}
+.bl{font-size:9.5px;color:var(--t2);font-weight:500;}
+.bv{font-size:9.5px;color:var(--g);font-weight:700;}
+.sum-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px;}
+.sum-box{background:var(--cream);border-radius:9px;padding:12px;border:1px solid var(--bd);text-align:center;}
+.sl{font-size:10px;color:var(--t2);text-transform:uppercase;font-weight:600;margin-bottom:3px;}
+.sv{font-size:18px;font-weight:800;}
+/* BILLING */
+.billing-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:18px;}
+.menu-search{width:100%;padding:10px 14px 10px 36px;border:2px solid var(--bd);border-radius:9px;font-size:13.5px;font-family:'Inter',sans-serif;outline:none;background:var(--cream);transition:all 0.2s;}
+.menu-search:focus{border-color:var(--g3);background:#fff;}
+.si-wrap{position:relative;margin-bottom:12px;}
+.si{position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:14px;opacity:0.38;}
+.cat-pills{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px;}
+.cat-pill{padding:4px 12px;border-radius:20px;border:2px solid var(--bd);background:#fff;font-size:11.5px;font-weight:600;cursor:pointer;color:var(--t2);transition:all 0.2s;}
+.cat-pill.active{border-color:var(--g3);background:var(--gp);color:var(--g2);}
+.menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:9px;max-height:calc(100vh - 330px);overflow-y:auto;padding-right:3px;}
+.menu-grid::-webkit-scrollbar{width:4px;} .menu-grid::-webkit-scrollbar-thumb{background:var(--g3);border-radius:4px;}
+.m-card{background:linear-gradient(135deg,var(--g2),var(--g3));color:#fff;padding:14px 10px;border-radius:11px;text-align:center;cursor:pointer;transition:all 0.22s;box-shadow:0 2px 8px rgba(45,106,79,0.2);}
+.m-card:hover{transform:translateY(-3px);box-shadow:0 5px 14px rgba(45,106,79,0.3);background:linear-gradient(135deg,var(--g3),#74C69D);}
+.mc-icon{font-size:22px;margin-bottom:5px;}
+.mc-name{font-size:11.5px;font-weight:600;margin-bottom:5px;line-height:1.3;}
+.mc-price{font-size:16px;font-weight:800;margin-bottom:7px;}
+.mc-add{background:rgba(255,255,255,0.2);border:1px solid rgba(255,255,255,0.3);color:#fff;padding:5px 12px;border-radius:6px;font-size:11.5px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;}
+.mc-add:hover{background:rgba(255,255,255,0.35);}
+/* BILL PANEL */
+.bill-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;}
+.bf{background:var(--cream);border:2px solid var(--bd);border-radius:9px;padding:9px 12px;}
+.bf-l{font-size:9.5px;color:var(--t2);text-transform:uppercase;letter-spacing:0.4px;font-weight:600;margin-bottom:2px;}
+.bf-v{font-size:14px;font-weight:700;}
+.order-wrap{max-height:240px;overflow-y:auto;border:1px solid var(--bd);border-radius:9px;margin-bottom:12px;}
+.order-wrap::-webkit-scrollbar{width:3px;} .order-wrap::-webkit-scrollbar-thumb{background:var(--g3);border-radius:3px;}
+.otbl{width:100%;border-collapse:collapse;}
+.otbl thead{background:var(--sb);color:#fff;position:sticky;top:0;}
+.otbl th{padding:9px 7px;text-align:left;font-size:10.5px;font-weight:600;}
+.otbl td{padding:9px 7px;font-size:12.5px;border-bottom:1px solid var(--bd);}
+.otbl tr:last-child td{border-bottom:none;}
+.qc{display:flex;align-items:center;gap:4px;}
+.qb{background:var(--g2);color:#fff;border:none;width:22px;height:22px;border-radius:4px;font-size:13px;cursor:pointer;font-weight:700;line-height:1;}
+.qb:hover{background:var(--g3);}
+.rm-btn{background:var(--rp);color:var(--red);border:none;padding:3px 7px;border-radius:4px;font-size:11px;font-weight:700;cursor:pointer;}
+.totals-box{background:var(--cream);border:1px solid var(--bd);border-radius:11px;padding:14px;margin-bottom:12px;}
+.t-row{display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:7px;color:var(--t2);}
+.t-grand{display:flex;justify-content:space-between;font-size:20px;font-weight:800;color:var(--g);border-top:2px solid var(--bd);padding-top:10px;margin-top:3px;}
+.pay-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-bottom:11px;}
+.pm{padding:10px 6px;border:2px solid var(--bd);border-radius:9px;text-align:center;cursor:pointer;font-size:12.5px;font-weight:600;color:var(--t2);transition:all 0.2s;background:#fff;}
+.pm:hover{border-color:var(--g3);background:var(--gp);}
+.pm.sel{border-color:var(--g2);background:var(--g2);color:#fff;}
+.bill-acts{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+.ba{padding:12px;border:none;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;color:#fff;transition:all 0.25s;}
+.ba:hover{transform:translateY(-2px);}
+.ba-pay{background:linear-gradient(135deg,#059669,#10B981);}
+.ba-save{background:linear-gradient(135deg,var(--g2),var(--g3));}
+.ba-print{background:linear-gradient(135deg,#4F46E5,#6366F1);}
+.ba-clear{background:linear-gradient(135deg,#DC2626,#EF4444);}
+/* BADGE */
+.badge{display:inline-flex;align-items:center;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:600;}
+.bg{background:var(--gp);color:var(--g);} .bb{background:#EFF6FF;color:#1D4ED8;} .by{background:#FEF3C7;color:#92400E;}
+/* MODAL */
+.modal-ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.45);backdrop-filter:blur(5px);z-index:200;align-items:center;justify-content:center;}
+.modal-ov.show{display:flex;}
+.modal{background:#fff;border-radius:18px;padding:26px;width:380px;max-width:92vw;box-shadow:0 20px 60px rgba(0,0,0,0.22);animation:popIn 0.26s cubic-bezier(0.34,1.56,0.64,1);}
+@keyframes popIn{from{transform:scale(0.85);opacity:0;}to{transform:scale(1);opacity:1;}}
+.m-title{font-size:17px;font-weight:700;margin-bottom:12px;text-align:center;}
+.m-btns{display:flex;gap:9px;margin-top:16px;justify-content:center;}
+.m-cancel{padding:9px 19px;background:var(--cream);border:2px solid var(--bd);border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;}
+.m-ok{padding:9px 19px;background:linear-gradient(135deg,var(--g2),var(--g3));color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;}
+/* TABLES */
+.rtbl{width:100%;border-collapse:collapse;}
+.rtbl thead{background:#F0FAF4;}
+.rtbl th{padding:9px 12px;text-align:left;font-size:11px;font-weight:700;color:var(--t2);text-transform:uppercase;border-bottom:2px solid var(--bd);}
+.rtbl td{padding:11px 12px;font-size:12.5px;border-bottom:1px solid var(--bd);}
+.rtbl tr:last-child td{border-bottom:none;}
+/* PRINT */
+#printArea{display:none;}
+@media print{
+  body *{visibility:hidden!important;}
+  #printArea,#printArea *{visibility:visible!important;}
+  #printArea{position:fixed!important;inset:0!important;width:148mm!important;margin:0 auto!important;background:#fff!important;}
+  @page{size:A5 landscape;margin:4mm;}
+}
+.print-page{width:148mm;font-family:'Inter',Arial,sans-serif;font-size:11px;color:#000;background:#fff;}
+.ph{width:100%;padding:6mm 7mm;box-sizing:border-box;}
+.ph-hdr{text-align:center;margin-bottom:4mm;}
+.ph-brand{font-size:15px;font-weight:800;} .ph-brand .r{color:#C1292E;} .ph-brand .g{color:#2D6A4F;}
+.ph-sub{font-size:8.5px;letter-spacing:1.5px;color:#555;margin-top:0.5mm;}
+.ph-line{border:none;border-top:1px solid #ccc;margin:2mm 0;}
+.ph-meta{display:flex;justify-content:space-between;font-size:9.5px;margin-bottom:1.5mm;}
+.ph-tag{text-align:center;font-size:8.5px;font-weight:700;background:#eee;padding:1mm 3mm;border-radius:2px;letter-spacing:1px;display:inline-block;margin-bottom:2mm;}
+.pt{width:100%;border-collapse:collapse;margin:1.5mm 0;}
+.pt th{border-bottom:1px solid #000;padding:1.5mm 1mm;font-size:9.5px;text-align:left;}
+.pt td{padding:1.5mm 1mm;font-size:9.5px;border-bottom:1px dotted #ccc;}
+.pt-total{display:flex;justify-content:space-between;font-weight:700;font-size:11px;border-top:1.5px solid #000;padding-top:1.5mm;margin-top:1mm;}
+.pt-pay{font-size:9px;color:#444;margin-top:1mm;}
+.ph-footer{text-align:center;font-size:8.5px;color:#666;margin-top:3mm;}
+.cut{text-align:center;font-size:8.5px;color:#888;letter-spacing:1px;margin:1mm 0;}
+.dash-div{border:none;border-top:1.5px dashed #666;margin:1mm 0;}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sb-logo">
+    <div class="sb-leaf">🌿</div>
+    <div class="sb-brand"><span>KANACHUR</span> AYURVEDA</div>
+    <div class="sb-sub">Pathiya Kitchen</div>
+  </div>
+  <div class="user-badge">
+    <div class="u-av" id="sbAv">S</div>
+    <div><div class="u-name" id="sbName">Staff</div><div class="u-role" id="sbRole">Staff</div></div>
+  </div>
+  <nav class="sb-nav">
+    <div class="nav-item active" onclick="navPage('dashboard',this)"><span class="ni">📊</span>Dashboard</div>
+    <div class="nav-item" onclick="navPage('billing',this)"><span class="ni">💳</span>Billing</div>
+  </nav>
+  <div class="sb-btm">
+    <button class="logout-btn" onclick="doLogout()">🚪 &nbsp;Logout</button>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="tb-l"><h1 id="pgTitle">Dashboard</h1><p id="pgCrumb">Today's overview</p></div>
+    <div class="tb-r">
+      <div class="tb-time" id="topTime"></div>
+      <div class="pill"><div class="p-av" id="tbAv">S</div><span class="p-tx" id="tbName">Staff</span></div>
+    </div>
+  </div>
+
+  <!-- ── DASHBOARD ── -->
+  <div class="page active" id="dashboard-page">
+    <div class="stats-row">
+      <div class="stat"><div class="s-icon">💰</div><div class="s-lbl">My Revenue Today</div><div class="s-val" id="st-rev">₹0</div><div class="s-note" id="st-rn">—</div></div>
+      <div class="stat"><div class="s-icon">🧾</div><div class="s-lbl">My Bills Today</div><div class="s-val" id="st-ord">0</div><div class="s-note" id="st-on">—</div></div>
+      <div class="stat"><div class="s-icon">📅</div><div class="s-lbl">Yesterday</div><div class="s-val" id="st-yrev">₹0</div><div class="s-note" id="st-yord" style="color:var(--t2)">0 bills</div></div>
+      <div class="stat"><div class="s-icon">📆</div><div class="s-lbl">This Week</div><div class="s-val" id="st-wrev">₹0</div><div class="s-note" id="st-word" style="color:var(--t2)">0 bills</div></div>
+    </div>
+
+    <div class="card" style="margin-bottom:18px;">
+      <div class="card-head"><span class="card-title">My Sales Today</span></div>
+      <div class="card-body">
+        <div class="bar-chart" id="barChart"></div>
+        <div class="sum-row">
+          <div class="sum-box"><div class="sl">Revenue</div><div class="sv" id="sumRev">₹0</div></div>
+          <div class="sum-box"><div class="sl">Bills</div><div class="sv" id="sumOrd">0</div></div>
+          <div class="sum-box"><div class="sl">Avg Value</div><div class="sv" id="sumAvg">₹0</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><span class="card-title">My Recent Bills</span></div>
+      <div style="overflow:auto;">
+        <table class="rtbl"><thead><tr><th>Bill #</th><th>Token</th><th>Amount</th><th>Pay</th><th>Time</th></tr></thead>
+        <tbody id="recentBills"></tbody></table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── BILLING ── -->
+  <div class="page" id="billing-page">
+    <div class="billing-grid">
+      <!-- LEFT: Menu -->
+      <div class="card">
+        <div class="card-head"><span class="card-title">Menu</span></div>
+        <div class="card-body" style="padding-top:12px;">
+          <div class="si-wrap"><span class="si">🔍</span><input class="menu-search" placeholder="Search items…" oninput="filterMenuItems(this.value)"></div>
+          <div class="cat-pills" id="catPills"></div>
+          <div class="menu-grid" id="menuGrid"></div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Bill -->
+      <div class="card">
+        <div class="card-head"><span class="card-title">Current Bill</span><span class="badge bg" id="billBadge">New</span></div>
+        <div class="card-body" style="padding-top:12px;">
+          <div class="bill-meta">
+            <div class="bf"><div class="bf-l">Bill No</div><div class="bf-v" id="billNo">—</div></div>
+            <div class="bf"><div class="bf-l">Token</div><div class="bf-v" id="tokenNo">—</div></div>
+            <div class="bf"><div class="bf-l">Cashier</div><div class="bf-v" id="cashier">—</div></div>
+            <div class="bf"><div class="bf-l">Date &amp; Time</div><div class="bf-v" id="billTime" style="font-size:11px;">—</div></div>
+          </div>
+
+          <div class="order-wrap">
+            <table class="otbl">
+              <thead><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Total</th><th></th></tr></thead>
+              <tbody id="orderBody"><tr><td colspan="5" style="text-align:center;color:var(--t2);padding:20px;font-size:12.5px;">No items added</td></tr></tbody>
+            </table>
+          </div>
+
+          <div class="totals-box">
+            <div class="t-row"><span>Subtotal</span><span>₹<span id="subtotal">0.00</span></span></div>
+            <div class="t-grand"><span>TOTAL</span><span>₹<span id="grandTotal">0.00</span></span></div>
+          </div>
+
+          <div style="font-size:11px;font-weight:700;color:var(--t2);text-transform:uppercase;margin-bottom:7px;">Payment Method</div>
+          <div class="pay-grid">
+            <div class="pm" id="pm-cash"  onclick="selPay('cash')">💵 Cash</div>
+            <div class="pm" id="pm-upi"   onclick="selPay('upi')">📱 UPI</div>
+            <div class="pm" id="pm-card"  onclick="selPay('card')">💳 Card</div>
+          </div>
+
+          <div class="bill-acts">
+            <button class="ba ba-pay"   onclick="processPay()">💰 Pay &amp; Print</button>
+            <button class="ba ba-save"  onclick="saveOrder()">💾 Save</button>
+            <button class="ba ba-print" onclick="reprintBill()">🖨️ Reprint</button>
+            <button class="ba ba-clear" onclick="clearBill()">🗑️ Clear</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM MODAL -->
+<div class="modal-ov" id="modal">
+  <div class="modal">
+    <div style="font-size:40px;text-align:center;margin-bottom:9px;" id="mIcon">⚠️</div>
+    <div class="m-title" id="mTitle">Confirm</div>
+    <p style="text-align:center;color:var(--t2);font-size:12.5px;" id="mMsg"></p>
+    <div class="m-btns">
+      <button class="m-cancel" id="mCancel" onclick="closeModal()">Cancel</button>
+      <button class="m-ok" id="mOk">OK</button>
+    </div>
+  </div>
+</div>
+
+<!-- PRINT AREA -->
+<div id="printArea"></div>
+
+<script>
+// ── Auth guard ───────────────────────────────────────────────────────────────
+const SERVER = localStorage.getItem('ka_server') || 'http://localhost:5000';
+const TOKEN  = localStorage.getItem('ka_token');
+const ME     = JSON.parse(localStorage.getItem('ka_user') || '{}');
+
+if (!TOKEN) { window.eAPI.navigate('login.html'); }
+if (['admin','superadmin'].includes(ME.role)) { window.eAPI.navigate('admin.html'); }
+
+async function api(url, opts = {}) {
+  const res = await fetch(SERVER + url, {
+    headers: { 'Content-Type':'application/json', 'Authorization':'Bearer '+TOKEN },
+    ...opts,
+  });
+  if (res.status === 401) { localStorage.clear(); window.eAPI.navigate('login.html'); }
+  return res;
+}
+
+// ── State ────────────────────────────────────────────────────────────────────
+let menuData      = [];
+let orderItems    = [];
+let selPayMethod  = '';
+let currentBillNo = '';
+let currentToken  = 0;
+let activeCat     = 'All';
+let lastBill      = null;
+let modalCb       = null;
+
+// ── User display ─────────────────────────────────────────────────────────────
+document.getElementById('sbAv').textContent    = ME.name?.[0]?.toUpperCase() || 'S';
+document.getElementById('sbName').textContent  = ME.name;
+document.getElementById('sbRole').textContent  = ME.role;
+document.getElementById('tbAv').textContent    = ME.name?.[0]?.toUpperCase() || 'S';
+document.getElementById('tbName').textContent  = ME.name;
+document.getElementById('cashier').textContent = ME.name?.split(' ')[0] || '—';
+
+// ── Time ─────────────────────────────────────────────────────────────────────
+function tick() {
+  const n = new Date();
+  const t = n.toLocaleDateString('en-IN',{weekday:'short',day:'2-digit',month:'short'})+' · '+n.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+  document.getElementById('topTime').textContent = t;
+  document.getElementById('billTime').textContent = n.toLocaleDateString('en-IN',{day:'2-digit',month:'short'})+' '+n.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+}
+setInterval(tick, 1000); tick();
+
+// ── Navigation ───────────────────────────────────────────────────────────────
+function navPage(name, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById(name+'-page').classList.add('active');
+  if (el) el.classList.add('active');
+  document.getElementById('pgTitle').textContent = name === 'dashboard' ? 'Dashboard' : 'Billing';
+  document.getElementById('pgCrumb').textContent = name === 'dashboard' ? "Today's overview" : 'Create & process orders';
+  if (name === 'dashboard') loadDashboard();
+  if (name === 'billing')   { buildCatPills(); renderMenuGrid(menuData); }
+}
+
+// ── DASHBOARD ────────────────────────────────────────────────────────────────
+async function loadDashboard() {
+  const today    = new Date(); today.setHours(0,0,0,0);
+  const yest     = new Date(today); yest.setDate(yest.getDate()-1);
+  const weekAgo  = new Date(today); weekAgo.setDate(weekAgo.getDate()-6);
+
+  const [todayRes, yestRes, weekRes] = await Promise.all([
+    api('/api/bills?from='+today.toISOString()+'&limit=200'),
+    api('/api/bills?from='+yest.toISOString()+'&to='+today.toISOString()+'&limit=200'),
+    api('/api/bills?from='+weekAgo.toISOString()+'&limit=500'),
+  ]);
+  const todayBills = await todayRes.json();
+  const yestBills  = await yestRes.json();
+  const weekBills  = await weekRes.json();
+
+  const tRev = todayBills.reduce((s,b)=>s+b.grandTotal,0);
+  const yRev = yestBills.reduce((s,b)=>s+b.grandTotal,0);
+  const wRev = weekBills.reduce((s,b)=>s+b.grandTotal,0);
+
+  document.getElementById('st-rev').textContent  = fmt(tRev);
+  document.getElementById('st-ord').textContent  = todayBills.length;
+  document.getElementById('st-yrev').textContent = fmt(yRev);
+  document.getElementById('st-yord').textContent = yestBills.length + ' bills';
+  document.getElementById('st-wrev').textContent = fmt(wRev);
+  document.getElementById('st-word').textContent = weekBills.length + ' bills';
+
+  const diff = tRev - yRev;
+  const rn   = document.getElementById('st-rn');
+  rn.textContent = yRev===0 ? '—' : (diff>=0?'↑ ':'↓ ')+Math.abs(Math.round(diff/yRev*100))+'% vs yesterday';
+  rn.style.color = diff >= 0 ? '#16A34A' : 'var(--red)';
+
+  renderChart(todayBills);
+  renderRecentBills(todayBills.slice(0,8));
+}
+
+function fmt(n) { return '₹'+n.toLocaleString('en-IN'); }
+
+function renderChart(bills) {
+  const hours = ['8AM','10AM','12PM','2PM','4PM','6PM','8PM'];
+  const vals  = new Array(7).fill(0);
+  const today = new Date(); today.setHours(0,0,0,0);
+  bills.filter(b=>new Date(b.createdAt)>=today).forEach(b => {
+    const h = new Date(b.createdAt).getHours();
+    const i = Math.min(Math.max(Math.floor((h-8)/2),0),6);
+    vals[i] += b.grandTotal;
+  });
+  const max = Math.max(...vals, 1);
+  const rev = vals.reduce((a,v)=>a+v,0);
+  const cnt = vals.filter(v=>v>0).length || 1;
+  document.getElementById('barChart').innerHTML = hours.map((l,i) => {
+    const h = Math.max(Math.round(vals[i]/max*125), vals[i]>0?7:2);
+    const v = vals[i]>=1000 ? '₹'+(vals[i]/1000).toFixed(1)+'k' : vals[i]>0 ? '₹'+vals[i] : '';
+    return `<div class="bw"><div class="bv">${v}</div><div class="bar" style="height:${h}px"></div><div class="bl">${l}</div></div>`;
+  }).join('');
+  document.getElementById('sumRev').textContent = fmt(rev);
+  document.getElementById('sumOrd').textContent = bills.length;
+  document.getElementById('sumAvg').textContent = bills.length ? '₹'+Math.round(rev/bills.length) : '₹0';
+}
+
+function renderRecentBills(bills) {
+  const pm={cash:'bg',upi:'bb',card:'by'};
+  document.getElementById('recentBills').innerHTML = bills.map(b =>
+    `<tr>
+      <td><b>${b.billNo}</b></td>
+      <td>${b.token}</td>
+      <td><b>${fmt(b.grandTotal)}</b></td>
+      <td><span class="badge ${pm[b.payMethod]||'bg'}">${(b.payMethod||'').toUpperCase()}</span></td>
+      <td style="font-size:11.5px;color:var(--t2)">${new Date(b.createdAt).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}</td>
+    </tr>`
+  ).join('') || '<tr><td colspan="5" style="text-align:center;padding:16px;color:var(--t2)">No bills yet</td></tr>';
+}
+
+// ── MENU ─────────────────────────────────────────────────────────────────────
+async function loadMenuData() {
+  const res = await api('/api/menu');
+  menuData  = await res.json();
+  buildCatPills();
+  renderMenuGrid(menuData);
+}
+
+function buildCatPills() {
+  const cats = ['All', ...new Set(menuData.map(m=>m.category))];
+  document.getElementById('catPills').innerHTML = cats.map(c=>
+    `<div class="cat-pill${c===activeCat?' active':''}" onclick="setCat('${c}')">${c}</div>`
+  ).join('');
+}
+
+function setCat(cat) { activeCat=cat; buildCatPills(); renderMenuGrid(menuData); }
+
+function renderMenuGrid(items) {
+  const filtered = activeCat==='All' ? items : items.filter(m=>m.category===activeCat);
+  document.getElementById('menuGrid').innerHTML = filtered.map(m =>
+    `<div class="m-card">
+      <div class="mc-icon">${m.icon||'🍽️'}</div>
+      <div class="mc-name">${m.name}</div>
+      <div class="mc-price">₹${m.price}</div>
+      <button class="mc-add" onclick="addItem('${m._id}')">+ Add</button>
+    </div>`
+  ).join('') || '<p style="color:rgba(255,255,255,0.7);font-size:13px;">No items found.</p>';
+}
+
+function filterMenuItems(q) {
+  renderMenuGrid(menuData.filter(m=>m.name.toLowerCase().includes(q.toLowerCase())||m.category.toLowerCase().includes(q.toLowerCase())));
+}
+
+// ── ORDER ─────────────────────────────────────────────────────────────────────
+async function initBill() {
+  const res  = await api('/api/bills/next');
+  const data = await res.json();
+  currentBillNo = data.billNo;
+  currentToken  = data.token;
+  document.getElementById('billNo').textContent    = currentBillNo;
+  document.getElementById('tokenNo').textContent   = currentToken;
+  document.getElementById('billBadge').textContent = 'New';
+}
+
+function addItem(id) {
+  const m  = menuData.find(x=>x._id===id); if(!m) return;
+  const ex = orderItems.find(x=>x._id===id);
+  if (ex) ex.qty++;
+  else orderItems.push({ _id:m._id, name:m.name, price:m.price, qty:1, icon:m.icon||'🍽️' });
+  renderOrder();
+}
+
+function renderOrder() {
+  const body = document.getElementById('orderBody');
+  if (!orderItems.length) {
+    body.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--t2);padding:20px;font-size:12.5px;">No items added</td></tr>';
+  } else {
+    body.innerHTML = orderItems.map((it,i) =>
+      `<tr>
+        <td>${it.icon} ${it.name}</td>
+        <td><div class="qc"><button class="qb" onclick="chgQty(${i},-1)">−</button><span style="min-width:16px;text-align:center;font-weight:700">${it.qty}</span><button class="qb" onclick="chgQty(${i},1)">+</button></div></td>
+        <td>₹${it.price}</td>
+        <td><b>₹${it.price*it.qty}</b></td>
+        <td><button class="rm-btn" onclick="rmItem(${i})">✕</button></td>
+      </tr>`
+    ).join('');
+  }
+  const total = orderItems.reduce((s,it)=>s+it.price*it.qty,0);
+  document.getElementById('subtotal').textContent  = total.toFixed(2);
+  document.getElementById('grandTotal').textContent= total.toFixed(2);
+}
+
+function chgQty(i,d) { orderItems[i].qty+=d; if(orderItems[i].qty<1) orderItems.splice(i,1); renderOrder(); }
+function rmItem(i)   { orderItems.splice(i,1); renderOrder(); }
+
+function selPay(m) {
+  selPayMethod = m;
+  document.querySelectorAll('.pm').forEach(e=>e.classList.remove('sel'));
+  document.getElementById('pm-'+m).classList.add('sel');
+}
+
+async function processPay() {
+  if(!orderItems.length) { showModal('⚠️','Empty Bill','Please add items first.',null,true); return; }
+  if(!selPayMethod)      { showModal('⚠️','No Payment','Please select a payment method.',null,true); return; }
+  const grandTotal = orderItems.reduce((s,it)=>s+it.price*it.qty,0);
+  const payload = {
+    billNo: currentBillNo, token: currentToken,
+    items : orderItems.map(it=>({ name:it.name, price:it.price, qty:it.qty, total:it.price*it.qty })),
+    grandTotal, payMethod: selPayMethod, status:'paid',
+  };
+  const res = await api('/api/bills',{ method:'POST', body:JSON.stringify(payload) });
+  if (res.ok) {
+    lastBill = { ...payload, cashier:ME.name, time:new Date().toLocaleString('en-IN') };
+    doPrint(lastBill);
+    orderItems=[]; selPayMethod='';
+    document.querySelectorAll('.pm').forEach(e=>e.classList.remove('sel'));
+    renderOrder();
+    await initBill();
+    if (document.getElementById('dashboard-page').classList.contains('active')) loadDashboard();
+  } else {
+    const d = await res.json();
+    showModal('❌','Error',d.message||'Could not save bill.',null,true);
+  }
+}
+
+async function saveOrder() {
+  if(!orderItems.length) { showModal('⚠️','Empty Bill','Add items first.',null,true); return; }
+  const grandTotal = orderItems.reduce((s,it)=>s+it.price*it.qty,0);
+  const payload = {
+    billNo: currentBillNo, token: currentToken,
+    items : orderItems.map(it=>({ name:it.name, price:it.price, qty:it.qty, total:it.price*it.qty })),
+    grandTotal, payMethod: selPayMethod||'cash', status:'saved',
+  };
+  const res = await api('/api/bills',{ method:'POST', body:JSON.stringify(payload) });
+  if (res.ok) showModal('✅','Saved',`Bill ${currentBillNo} saved.`,null,true);
+}
+
+function reprintBill() {
+  if(!lastBill) { showModal('⚠️','No Bill','No bill to reprint.',null,true); return; }
+  doPrint(lastBill);
+}
+
+function clearBill() {
+  if(!orderItems.length) return;
+  showModal('🗑️','Clear Bill','Clear all items?', async()=>{ orderItems=[]; selPayMethod=''; document.querySelectorAll('.pm').forEach(e=>e.classList.remove('sel')); renderOrder(); await initBill(); });
+}
+
+// ── PRINT ─────────────────────────────────────────────────────────────────────
+function doPrint(b) {
+  const half = (copy) => `
+    <div class="ph">
+      <div class="ph-hdr">
+        <div class="ph-brand"><span class="r">KANACHUR</span> <span class="g">AYURVEDA</span></div>
+        <div class="ph-sub">✦ PATHIYA KITCHEN ✦</div>
+        <div class="ph-sub" style="font-size:7.5px;margin-top:0.5mm;">Ayurvedic Healing Cuisine</div>
+      </div>
+      <hr class="ph-line">
+      <div style="text-align:center;"><span class="ph-tag">${copy}</span></div>
+      <div class="ph-meta"><span><b>Bill:</b> ${b.billNo}</span><span><b>Token:</b> ${b.token}</span></div>
+      <div class="ph-meta"><span><b>Cashier:</b> ${b.cashier}</span><span style="font-size:8.5px">${b.time}</span></div>
+      <hr class="ph-line">
+      <table class="pt">
+        <thead><tr><th>Item</th><th style="text-align:right">Qty</th><th style="text-align:right">Rate</th><th style="text-align:right">Amt</th></tr></thead>
+        <tbody>${b.items.map(it=>`<tr><td>${it.name}</td><td style="text-align:right">${it.qty}</td><td style="text-align:right">₹${it.price}</td><td style="text-align:right">₹${it.price*it.qty}</td></tr>`).join('')}</tbody>
+      </table>
+      <div class="pt-total"><span>TOTAL</span><span>₹${b.grandTotal.toFixed(2)}</span></div>
+      <div class="pt-pay">Payment: <b>${(b.payMethod||'').toUpperCase()}</b></div>
+      <hr class="ph-line">
+      <div class="ph-footer">Thank you for visiting Kanachur Ayurveda<br>🌿 Healing through Nature &amp; Food 🌿</div>
+    </div>`;
+
+  document.getElementById('printArea').innerHTML = `
+    <div class="print-page">
+      ${half('CUSTOMER COPY')}
+      <hr class="dash-div">
+      <div class="cut">✂ — — — — — TEAR HERE — — — — — ✂</div>
+      <hr class="dash-div">
+      ${half('BILLING COPY')}
+    </div>`;
+
+  setTimeout(() => window.eAPI.printBill(), 150);
+}
+
+// ── MODAL ─────────────────────────────────────────────────────────────────────
+function showModal(icon,title,msg,cb,noCancel){
+  document.getElementById('mIcon').textContent=icon;
+  document.getElementById('mTitle').textContent=title;
+  document.getElementById('mMsg').textContent=msg;
+  document.getElementById('mCancel').style.display=noCancel?'none':'inline-block';
+  modalCb=cb; document.getElementById('modal').classList.add('show');
+}
+function closeModal(){ document.getElementById('modal').classList.remove('show'); modalCb=null; }
+document.getElementById('mOk').onclick=()=>{ if(modalCb) modalCb(); closeModal(); };
+
+// ── LOGOUT ────────────────────────────────────────────────────────────────────
+function doLogout(){
+  showModal('🚪','Logout','Logout from staff panel?',()=>{
+    localStorage.removeItem('ka_token');
+    localStorage.removeItem('ka_user');
+    window.eAPI.navigate('login.html');
+  });
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+loadMenuData();
+initBill();
+loadDashboard();
+</script>
+</body>
+</html>

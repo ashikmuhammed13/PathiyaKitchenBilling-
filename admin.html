@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Kanachur Admin</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{--g:#2D6A4F;--g2:#40916C;--g3:#52B788;--gp:#D8F3DC;--red:#C1292E;--rp:#FDEAEB;--cream:#F7F4F0;--white:#fff;--sb:#1B3A2D;--tx:#1E2D25;--t2:#5A7468;--bd:#D9EDE1;--sh:rgba(27,58,45,0.12);}
+body{font-family:'Inter',sans-serif;background:var(--cream);color:var(--tx);display:flex;min-height:100vh;overflow-x:hidden;-webkit-app-region:no-drag;}
+/* SIDEBAR */
+.sidebar{width:240px;min-height:100vh;background:var(--sb);display:flex;flex-direction:column;position:fixed;left:0;top:0;z-index:100;box-shadow:4px 0 20px rgba(0,0,0,0.14);}
+.sb-logo{padding:24px 20px 18px;border-bottom:1px solid rgba(255,255,255,0.07);}
+.sb-leaf{font-size:26px;margin-bottom:6px;}
+.sb-brand{font-family:'Playfair Display',serif;font-size:15px;font-weight:700;color:#1bdd1b;line-height:1.3;}
+.sb-brand span{color:#ff0000;}
+.sb-sub{font-size:9px;letter-spacing:2px;color:rgba(255,255,255,0.4);text-transform:uppercase;margin-top:2px;}
+.admin-badge{margin:12px 14px 0;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:10px 12px;display:flex;align-items:center;gap:10px;}
+.av{width:34px;height:34px;background:linear-gradient(135deg,var(--g3),var(--g2));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;min-width:34px;}
+.av-name{font-size:13px;font-weight:600;color:#fff;}
+.av-role{font-size:10px;color:rgba(255,255,255,0.45);text-transform:uppercase;letter-spacing:0.5px;}
+.sb-nav{flex:1;padding:18px 10px;display:flex;flex-direction:column;gap:3px;}
+.nav-lbl{font-size:9.5px;letter-spacing:1.5px;color:rgba(255,255,255,0.28);text-transform:uppercase;padding:7px 10px 3px;font-weight:700;}
+.nav-item{display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:10px;cursor:pointer;transition:all 0.22s;color:rgba(255,255,255,0.62);font-size:13px;font-weight:500;}
+.nav-item:hover{background:rgba(255,255,255,0.07);color:#fff;}
+.nav-item.active{background:linear-gradient(135deg,var(--g2),var(--g3));color:#fff;box-shadow:0 4px 10px rgba(64,145,108,0.3);}
+.ni{font-size:16px;min-width:18px;text-align:center;}
+.sb-btm{padding:14px 10px;}
+.logout-btn{width:100%;display:flex;align-items:center;gap:9px;padding:11px 13px;background:rgba(193,41,46,0.12);border:1px solid rgba(193,41,46,0.2);border-radius:10px;color:#FF8FA3;font-size:13px;font-weight:600;cursor:pointer;transition:all 0.25s;font-family:'Inter',sans-serif;}
+.logout-btn:hover{background:rgba(193,41,46,0.24);color:#fff;}
+/* MAIN */
+.main{margin-left:240px;flex:1;display:flex;flex-direction:column;}
+.topbar{background:var(--white);border-bottom:1px solid var(--bd);padding:0 28px;height:64px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 1px 4px var(--sh);position:sticky;top:0;z-index:50;}
+.tb-l h1{font-size:18px;font-weight:700;} .tb-l p{font-size:11.5px;color:var(--t2);margin-top:1px;}
+.tb-r{display:flex;align-items:center;gap:12px;}
+.tb-date{font-size:12px;color:var(--t2);background:var(--cream);padding:5px 11px;border-radius:8px;border:1px solid var(--bd);}
+.pill{display:flex;align-items:center;gap:7px;background:var(--gp);border:1px solid var(--bd);border-radius:20px;padding:4px 12px 4px 5px;}
+.pill-av{width:26px;height:26px;background:linear-gradient(135deg,var(--g),var(--g3));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;}
+.pill-tx{font-size:12px;font-weight:600;color:var(--g);}
+/* PAGES */
+.page{display:none;padding:24px 28px;animation:fadeUp 0.3s ease;}
+.page.active{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+/* CARDS */
+.card{background:var(--white);border-radius:16px;border:1px solid var(--bd);box-shadow:0 1px 4px var(--sh);}
+.card-head{padding:18px 22px 14px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;}
+.card-title{font-size:15px;font-weight:700;}
+.card-body{padding:20px 22px;}
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px;}
+.stat{background:var(--white);border-radius:14px;padding:20px;border:1px solid var(--bd);box-shadow:0 1px 4px var(--sh);transition:all 0.25s;}
+.stat:hover{transform:translateY(-3px);box-shadow:0 6px 18px var(--sh);}
+.stat-icon{font-size:24px;margin-bottom:10px;}
+.stat-lbl{font-size:11px;color:var(--t2);font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;}
+.stat-val{font-size:28px;font-weight:800;margin-bottom:3px;}
+.stat-note{font-size:11.5px;} .sup{color:#16A34A;} .sdn{color:var(--red);}
+/* BAR CHART */
+.bar-chart{display:flex;align-items:flex-end;gap:10px;height:150px;padding:8px 0 0;}
+.bw{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;}
+.bar{width:100%;border-radius:6px 6px 0 0;background:linear-gradient(180deg,var(--g3),var(--g));transition:all 0.5s;min-width:24px;cursor:pointer;}
+.bar:hover{opacity:0.8;}
+.bl{font-size:10px;color:var(--t2);font-weight:500;}
+.bv{font-size:10px;color:var(--g);font-weight:700;}
+/* SUM ROW */
+.sum-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px;}
+.sum-box{background:var(--cream);border-radius:10px;padding:13px;border:1px solid var(--bd);text-align:center;}
+.sl{font-size:10.5px;color:var(--t2);text-transform:uppercase;letter-spacing:0.5px;font-weight:600;margin-bottom:4px;}
+.sv{font-size:20px;font-weight:800;}
+/* TABLES */
+.tbl-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;}
+thead{background:#F0FAF4;}
+th{padding:11px 14px;text-align:left;font-size:11px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:0.5px;border-bottom:2px solid var(--bd);}
+td{padding:12px 14px;font-size:13px;border-bottom:1px solid var(--bd);}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:#FAFFFE;}
+/* BADGES */
+.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600;}
+.bg{background:var(--gp);color:var(--g);} .br{background:var(--rp);color:var(--red);}
+.by{background:#FEF3C7;color:#92400E;} .bb{background:#EFF6FF;color:#1D4ED8;}
+/* ACTION BTNS */
+.act-btns{display:flex;gap:5px;}
+.act-btn{padding:5px 10px;border:none;border-radius:6px;font-size:11.5px;font-weight:600;cursor:pointer;transition:all 0.2s;font-family:'Inter',sans-serif;}
+.ab-e{background:#EFF6FF;color:#1D4ED8;} .ab-b{background:#FEF3C7;color:#92400E;} .ab-d{background:var(--rp);color:var(--red);}
+/* FORM */
+.field{display:flex;flex-direction:column;gap:6px;}
+.lbl{font-size:11px;font-weight:700;color:var(--tx);text-transform:uppercase;letter-spacing:0.4px;}
+.inp{padding:10px 13px;border:2px solid var(--bd);border-radius:9px;font-size:13.5px;font-family:'Inter',sans-serif;color:var(--tx);outline:none;background:var(--cream);transition:all 0.2s;}
+.inp:focus{border-color:var(--g3);background:#fff;box-shadow:0 0 0 3px rgba(82,183,136,0.1);}
+.submit-btn{padding:11px 24px;background:linear-gradient(135deg,var(--g),var(--g3));color:#fff;border:none;border-radius:9px;font-size:13.5px;font-weight:600;font-family:'Inter',sans-serif;cursor:pointer;transition:all 0.25s;box-shadow:0 4px 10px rgba(45,106,79,0.22);}
+.submit-btn:hover{transform:translateY(-2px);}
+/* SEARCH */
+.srch-wrap{position:relative;flex:1;}
+.srch-icon{position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:14px;opacity:0.38;}
+.srch-inp{width:100%;padding:9px 13px 9px 34px;border:2px solid var(--bd);border-radius:9px;font-size:13.5px;font-family:'Inter',sans-serif;outline:none;background:var(--cream);transition:all 0.2s;}
+.srch-inp:focus{border-color:var(--g3);background:#fff;}
+/* MENU CARDS */
+.menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;margin-top:16px;}
+.mc{background:var(--white);border-radius:12px;border:1px solid var(--bd);overflow:hidden;transition:all 0.25s;box-shadow:0 1px 4px var(--sh);}
+.mc:hover{transform:translateY(-3px);box-shadow:0 6px 18px var(--sh);}
+.mc-top{background:linear-gradient(135deg,var(--g),var(--g3));padding:18px;text-align:center;font-size:30px;}
+.mc-body{padding:12px;}
+.mc-name{font-size:13.5px;font-weight:700;margin-bottom:3px;}
+.mc-price{font-size:18px;font-weight:800;color:var(--g);margin-bottom:8px;}
+.mc-cat{font-size:11px;color:var(--t2);margin-bottom:9px;}
+.mc-acts{display:flex;gap:5px;}
+.mc-btn{flex:1;padding:6px;border:none;border-radius:6px;font-size:11.5px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;transition:all 0.2s;}
+.mc-e{background:#EFF6FF;color:#1D4ED8;} .mc-d{background:var(--rp);color:var(--red);}
+/* CAT FILTERS */
+.cat-filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;}
+.cat-btn{padding:5px 13px;border-radius:20px;border:2px solid var(--bd);background:#fff;font-size:12px;font-weight:600;cursor:pointer;color:var(--t2);transition:all 0.2s;}
+.cat-btn.active{border-color:var(--g);background:var(--gp);color:var(--g);}
+/* TOP ITEMS */
+.top-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--bd);}
+.top-item:last-child{border-bottom:none;}
+.ti-r{width:24px;height:24px;background:linear-gradient(135deg,var(--g),var(--g3));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;min-width:24px;}
+.ti-n{flex:1;font-size:13.5px;font-weight:600;}
+.ti-bar{height:5px;background:var(--gp);border-radius:3px;flex:2;margin:0 8px;overflow:hidden;}
+.ti-fill{height:100%;background:linear-gradient(90deg,var(--g),var(--g3));border-radius:3px;}
+.ti-v{font-size:12.5px;font-weight:700;color:var(--g);}
+/* MODAL */
+.modal-ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.42);backdrop-filter:blur(5px);z-index:200;align-items:center;justify-content:center;}
+.modal-ov.show{display:flex;}
+.modal{background:#fff;border-radius:18px;padding:28px;width:440px;max-width:92vw;box-shadow:0 20px 60px rgba(0,0,0,0.2);animation:popIn 0.28s cubic-bezier(0.34,1.56,0.64,1);}
+@keyframes popIn{from{transform:scale(0.85);opacity:0;}to{transform:scale(1);opacity:1;}}
+.modal-title{font-size:17px;font-weight:700;margin-bottom:18px;}
+.modal-acts{display:flex;gap:9px;margin-top:18px;justify-content:flex-end;}
+.m-cancel{padding:9px 20px;background:var(--cream);border:2px solid var(--bd);border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;color:var(--t2);}
+.m-save{padding:9px 20px;background:linear-gradient(135deg,var(--g),var(--g3));color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sb-logo">
+    <div class="sb-leaf">🌿</div>
+    <div class="sb-brand"><span>KANACHUR</span> AYURVEDA</div>
+    <div class="sb-sub">Pathiya Kitchen</div>
+  </div>
+  <div class="admin-badge">
+    <div class="av" id="sbAv">A</div>
+    <div><div class="av-name" id="sbName">Admin</div><div class="av-role" id="sbRole">Admin</div></div>
+  </div>
+  <nav class="sb-nav">
+    <div class="nav-lbl">Main</div>
+    <div class="nav-item active" onclick="nav('dashboard',this)"><span class="ni">📊</span>Dashboard</div>
+    <div class="nav-lbl">Management</div>
+    <div class="nav-item" onclick="nav('users',this)"><span class="ni">👥</span>Users</div>
+    <div class="nav-item" onclick="nav('menu',this)"><span class="ni">🍽️</span>Menu</div>
+  </nav>
+  <div class="sb-btm">
+    <button class="logout-btn" onclick="doLogout()">🚪 &nbsp;Logout</button>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="tb-l"><h1 id="pgTitle">Dashboard</h1><p id="pgCrumb">Overview &amp; Reports</p></div>
+    <div class="tb-r">
+      <div class="tb-date" id="topDate"></div>
+      <div class="pill"><div class="pill-av" id="tbAv">A</div><span class="pill-tx" id="tbName">Admin</span></div>
+    </div>
+  </div>
+
+  <!-- ── DASHBOARD ── -->
+  <div class="page active" id="dashboard-page">
+    <div class="stats-grid">
+      <div class="stat"><div class="stat-icon">💰</div><div class="stat-lbl">Today's Revenue</div><div class="stat-val" id="dRev">₹0</div><div class="stat-note" id="dRevNote">—</div></div>
+      <div class="stat"><div class="stat-icon">🧾</div><div class="stat-lbl">Today's Orders</div><div class="stat-val" id="dOrd">0</div><div class="stat-note" id="dOrdNote">—</div></div>
+      <div class="stat"><div class="stat-icon">📅</div><div class="stat-lbl">Yesterday Revenue</div><div class="stat-val" id="dYrev">₹0</div><div class="stat-note" id="dYord" style="color:var(--t2)">0 orders</div></div>
+      <div class="stat"><div class="stat-icon">📆</div><div class="stat-lbl">This Week</div><div class="stat-val" id="dWrev">₹0</div><div class="stat-note" id="dWord" style="color:var(--t2)">0 orders</div></div>
+    </div>
+
+    <div class="card" style="margin-bottom:20px;">
+      <div class="card-head">
+        <span class="card-title">Revenue Report</span>
+        <div style="display:flex;gap:6px;">
+          <button class="cat-btn active" onclick="switchRpt('today',this)">Today</button>
+          <button class="cat-btn" onclick="switchRpt('week',this)">This Week</button>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="bar-chart" id="barChart"></div>
+        <div class="sum-row">
+          <div class="sum-box"><div class="sl">Revenue</div><div class="sv" id="sumRev">₹0</div></div>
+          <div class="sum-box"><div class="sl">Orders</div><div class="sv" id="sumOrd">0</div></div>
+          <div class="sum-box"><div class="sl">Avg Value</div><div class="sv" id="sumAvg">₹0</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:18px;">
+      <div class="card">
+        <div class="card-head"><span class="card-title">Recent Bills</span><span class="badge bg">Live</span></div>
+        <div class="tbl-wrap">
+          <table><thead><tr><th>Bill #</th><th>Items</th><th>Amount</th><th>Pay</th><th>Cashier</th></tr></thead>
+          <tbody id="recentBills"></tbody></table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><span class="card-title">Top Selling Items</span></div>
+        <div class="card-body" id="topItems" style="padding-top:10px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── USERS ── -->
+  <div class="page" id="users-page">
+    <div class="card">
+      <div class="card-head">
+        <span class="card-title">User Management</span>
+        <button class="submit-btn" onclick="openAddUser()">+ Add User</button>
+      </div>
+      <div class="card-body">
+        <div style="display:flex;gap:10px;margin-bottom:16px;">
+          <div class="srch-wrap"><span class="srch-icon">🔍</span><input class="srch-inp" placeholder="Search name or email…" oninput="filterUsers(this.value)"></div>
+          <select class="inp" style="width:140px;" onchange="filterRole(this.value)">
+            <option value="">All Roles</option><option>admin</option><option>staff</option>
+          </select>
+        </div>
+        <div class="tbl-wrap">
+          <table><thead><tr><th>#</th><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Created</th><th>Actions</th></tr></thead>
+          <tbody id="usersTable"></tbody></table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── MENU ── -->
+  <div class="page" id="menu-page">
+    <div style="display:grid;grid-template-columns:1fr 300px;gap:20px;align-items:start;">
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">Menu Items (<span id="menuCount">0</span>)</span>
+          <div class="srch-wrap" style="width:200px;"><span class="srch-icon">🔍</span><input class="srch-inp" placeholder="Search…" oninput="filterMenu(this.value)"></div>
+        </div>
+        <div class="card-body">
+          <div class="cat-filters" id="catFilters"></div>
+          <div class="menu-grid" id="menuGrid"></div>
+        </div>
+      </div>
+      <div class="card" style="position:sticky;top:80px;">
+        <div class="card-head"><span class="card-title" id="mFormTitle">➕ Add Item</span></div>
+        <div class="card-body">
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div class="field"><label class="lbl">Item Name</label><input class="inp" id="mName" placeholder="e.g. Herbal Khichdi"></div>
+            <div class="field"><label class="lbl">Price (₹)</label><input class="inp" type="number" id="mPrice" placeholder="e.g. 120"></div>
+            <div class="field"><label class="lbl">Category</label>
+              <select class="inp" id="mCat">
+                <option>Main Course</option><option>Soups</option><option>Drinks</option>
+                <option>Snacks</option><option>Desserts</option><option>Thali</option>
+              </select>
+            </div>
+            <div class="field"><label class="lbl">Emoji Icon</label><input class="inp" id="mIcon" placeholder="e.g. 🍲"></div>
+            <input type="hidden" id="mEditId">
+            <button class="submit-btn" style="width:100%;" onclick="saveMenuItem()">Save Item</button>
+            <button id="mCancelBtn" style="display:none;width:100%;padding:9px;border:2px solid var(--bd);border-radius:9px;background:#fff;cursor:pointer;font-family:Inter,sans-serif;font-weight:600;color:var(--t2);" onclick="cancelMenuEdit()">Cancel Edit</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- USER MODAL -->
+<div class="modal-ov" id="userModal">
+  <div class="modal">
+    <div class="modal-title" id="uModalTitle">Add New User</div>
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <div class="form-grid">
+        <div class="field"><label class="lbl">Full Name</label><input class="inp" id="uName" placeholder="Full name"></div>
+        <div class="field"><label class="lbl">Email</label><input class="inp" id="uEmail" placeholder="email@kanachur.in"></div>
+        <div class="field"><label class="lbl">Role</label>
+          <select class="inp" id="uRole"><option value="staff">Staff</option><option value="admin">Admin</option></select>
+        </div>
+        <div class="field"><label class="lbl">Password</label><input class="inp" type="password" id="uPass" placeholder="Password"></div>
+      </div>
+      <div id="uErr" style="color:var(--red);font-size:12.5px;display:none;"></div>
+    </div>
+    <div class="modal-acts">
+      <button class="m-cancel" onclick="closeUserModal()">Cancel</button>
+      <button class="m-save" onclick="saveUser()">Save User</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM MODAL -->
+<div class="modal-ov" id="confirmModal">
+  <div class="modal" style="max-width:360px;text-align:center;">
+    <div style="font-size:40px;margin-bottom:10px;" id="ciIcon">⚠️</div>
+    <div class="modal-title" style="text-align:center;" id="ciTitle">Confirm</div>
+    <p style="color:var(--t2);font-size:13px;" id="ciMsg"></p>
+    <div class="modal-acts" style="justify-content:center;">
+      <button class="m-cancel" onclick="closeConfirm()">Cancel</button>
+      <button class="m-save" id="ciOk" style="background:var(--red);">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Auth guard ──────────────────────────────────────────────────────────────
+const SERVER = localStorage.getItem('ka_server') || 'http://localhost:5000';
+const TOKEN  = localStorage.getItem('ka_token');
+const ME     = JSON.parse(localStorage.getItem('ka_user') || '{}');
+
+if (!TOKEN || !['admin','superadmin'].includes(ME.role)) {
+  window.eAPI.navigate('login.html');
+}
+
+// ── API helper ──────────────────────────────────────────────────────────────
+async function api(url, opts = {}) {
+  const res = await fetch(SERVER + url, {
+    headers: { 'Content-Type':'application/json', 'Authorization':'Bearer '+TOKEN },
+    ...opts,
+  });
+  if (res.status === 401) { localStorage.clear(); window.eAPI.navigate('login.html'); }
+  return res;
+}
+
+// ── Globals ──────────────────────────────────────────────────────────────────
+let allUsers    = [];
+let allMenu     = [];
+let activeCat   = 'All';
+let editUserId  = null;
+let confirmCb   = null;
+
+// ── Sidebar / user display ───────────────────────────────────────────────────
+document.getElementById('sbAv').textContent   = ME.name?.[0]?.toUpperCase() || 'A';
+document.getElementById('sbName').textContent  = ME.name;
+document.getElementById('sbRole').textContent  = ME.role.toUpperCase();
+document.getElementById('tbAv').textContent   = ME.name?.[0]?.toUpperCase() || 'A';
+document.getElementById('tbName').textContent  = ME.name;
+
+// ── Date/Time ────────────────────────────────────────────────────────────────
+function tick() {
+  const n = new Date();
+  document.getElementById('topDate').textContent =
+    n.toLocaleDateString('en-IN',{weekday:'short',day:'2-digit',month:'short'}) + ' · ' +
+    n.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+}
+setInterval(tick, 1000); tick();
+
+// ── Navigation ───────────────────────────────────────────────────────────────
+const titles = { dashboard:'Dashboard', users:'User Management', menu:'Menu Management' };
+const crumbs = { dashboard:'Overview & Reports', users:'Manage Staff & Roles', menu:'Add & Edit Menu Items' };
+
+function nav(name, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById(name+'-page').classList.add('active');
+  if (el) el.classList.add('active');
+  document.getElementById('pgTitle').textContent = titles[name];
+  document.getElementById('pgCrumb').textContent = crumbs[name];
+  if (name === 'dashboard') loadDashboard();
+  if (name === 'users')     loadUsers();
+  if (name === 'menu')      loadMenu();
+}
+
+// ── DASHBOARD ────────────────────────────────────────────────────────────────
+async function loadDashboard() {
+  const [statsRes, billsRes] = await Promise.all([
+    api('/api/bills/stats'),
+    api('/api/bills?limit=10'),
+  ]);
+  const stats = await statsRes.json();
+  const bills = await billsRes.json();
+
+  document.getElementById('dRev').textContent  = fmt(stats.today.total);
+  document.getElementById('dOrd').textContent  = stats.today.count;
+  document.getElementById('dYrev').textContent = fmt(stats.yesterday.total);
+  document.getElementById('dYord').textContent = stats.yesterday.count + ' orders';
+  document.getElementById('dWrev').textContent = fmt(stats.week.total);
+  document.getElementById('dWord').textContent = stats.week.count + ' orders';
+
+  // change note
+  const diff = stats.today.total - stats.yesterday.total;
+  const pct  = stats.yesterday.total > 0 ? Math.abs(Math.round(diff/stats.yesterday.total*100)) : 0;
+  const rn   = document.getElementById('dRevNote');
+  rn.textContent = stats.yesterday.total === 0 ? '—' : (diff>=0?'↑ ':'↓ ')+pct+'% vs yesterday';
+  rn.className   = 'stat-note ' + (diff>=0?'sup':'sdn');
+
+  const od   = stats.today.count - stats.yesterday.count;
+  const on   = document.getElementById('dOrdNote');
+  on.textContent = od===0 ? 'Same as yesterday' : (od>0?'↑ ':'↓ ')+Math.abs(od)+' vs yesterday';
+  on.className   = 'stat-note ' + (od>0?'sup':od<0?'sdn':'');
+
+  renderBillsChart(bills);
+  renderRecentBills(bills);
+  renderTopItems(bills);
+}
+
+function fmt(n) { return '₹'+n.toLocaleString('en-IN'); }
+
+// Build hourly bars from bills array
+function renderBillsChart(bills) {
+  const hours   = ['8AM','10AM','12PM','2PM','4PM','6PM','8PM'];
+  const buckets = new Array(7).fill(0);
+  const today   = new Date(); today.setHours(0,0,0,0);
+  bills.filter(b => new Date(b.createdAt) >= today).forEach(b => {
+    const h = new Date(b.createdAt).getHours();
+    const i = Math.min(Math.max(Math.floor((h-8)/2), 0), 6);
+    buckets[i] += b.grandTotal;
+  });
+  drawChart(hours, buckets);
+}
+
+function drawChart(labels, vals) {
+  const max = Math.max(...vals, 1);
+  const rev = vals.reduce((a,v)=>a+v,0);
+  document.getElementById('barChart').innerHTML = labels.map((l,i) => {
+    const h = Math.max(Math.round(vals[i]/max*140), vals[i]>0?8:2);
+    const v = vals[i]>=1000 ? '₹'+(vals[i]/1000).toFixed(1)+'k' : vals[i]>0 ? '₹'+vals[i] : '';
+    return `<div class="bw"><div class="bv">${v}</div><div class="bar" style="height:${h}px"></div><div class="bl">${l}</div></div>`;
+  }).join('');
+  document.getElementById('sumRev').textContent = fmt(rev);
+  document.getElementById('sumOrd').textContent = vals.filter(v=>v>0).length;
+  document.getElementById('sumAvg').textContent = rev>0 ? '₹'+Math.round(rev/vals.filter(v=>v>0).length) : '₹0';
+}
+
+function switchRpt(key, el) {
+  document.querySelectorAll('.cat-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  // Just re-draw — for week we spread across days
+  if (key==='week') {
+    const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+    const vals=new Array(7).fill(0);
+    drawChart(days, vals); // placeholder; real week agg needs an extra API call
+    api('/api/bills?limit=500').then(r=>r.json()).then(bills=>{
+      const wk=new Date(); wk.setDate(wk.getDate()-6); wk.setHours(0,0,0,0);
+      bills.filter(b=>new Date(b.createdAt)>=wk).forEach(b=>{
+        const d=new Date(b.createdAt).getDay();
+        const idx=(d+6)%7;
+        vals[idx]+=b.grandTotal;
+      });
+      drawChart(days,vals);
+    });
+  } else {
+    api('/api/bills?limit=100').then(r=>r.json()).then(bills=>renderBillsChart(bills));
+  }
+}
+
+function renderRecentBills(bills) {
+  const pm={cash:'bg',upi:'bb',card:'by'};
+  document.getElementById('recentBills').innerHTML = bills.slice(0,6).map(b =>
+    `<tr>
+      <td><b>${b.billNo}</b></td>
+      <td style="font-size:12px;color:var(--t2)">${b.items.map(i=>i.name).slice(0,2).join(', ')}${b.items.length>2?'…':''}</td>
+      <td><b>${fmt(b.grandTotal)}</b></td>
+      <td><span class="badge ${pm[b.payMethod]||'bg'}">${(b.payMethod||'').toUpperCase()}</span></td>
+      <td style="font-size:12px;color:var(--t2)">${b.cashierName||'—'}</td>
+    </tr>`
+  ).join('') || '<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--t2)">No bills yet</td></tr>';
+}
+
+function renderTopItems(bills) {
+  const map = {};
+  bills.forEach(b=>b.items.forEach(it=>{
+    map[it.name] = (map[it.name]||0) + it.total;
+  }));
+  const sorted = Object.entries(map).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const max = sorted[0]?.[1] || 1;
+  document.getElementById('topItems').innerHTML = sorted.length
+    ? sorted.map(([name,val],i)=>`
+        <div class="top-item">
+          <div class="ti-r">${i+1}</div>
+          <div class="ti-n">${name}</div>
+          <div class="ti-bar"><div class="ti-fill" style="width:${Math.round(val/max*100)}%"></div></div>
+          <div class="ti-v">${fmt(val)}</div>
+        </div>`).join('')
+    : '<p style="color:var(--t2);font-size:13px;text-align:center;">No data yet</p>';
+}
+
+// ── USERS ────────────────────────────────────────────────────────────────────
+async function loadUsers() {
+  const res = await api('/api/users');
+  allUsers  = await res.json();
+  renderUsers(allUsers);
+}
+
+function renderUsers(list) {
+  const rc = {admin:'br',staff:'bg',cashier:'bb'};
+  document.getElementById('usersTable').innerHTML = list.map((u,i)=>`
+    <tr>
+      <td>${i+1}</td><td><b>${u.name}</b></td>
+      <td style="color:var(--t2);font-size:12.5px">${u.email}</td>
+      <td><span class="badge ${rc[u.role]||'bg'}">${u.role}</span></td>
+      <td><span class="badge ${u.status==='active'?'bg':'br'}">${u.status==='active'?'🟢 Active':'🔴 Blocked'}</span></td>
+      <td style="font-size:12px;color:var(--t2)">${new Date(u.createdAt).toLocaleDateString('en-IN')}</td>
+      <td><div class="act-btns">
+        <button class="act-btn ab-e" onclick="openEditUser('${u._id}')">✏️ Edit</button>
+        <button class="act-btn ab-b" onclick="toggleUser('${u._id}','${u.name}')">${u.status==='active'?'🚫 Block':'✅ Unblock'}</button>
+        <button class="act-btn ab-d" onclick="deleteUser('${u._id}','${u.name}')">🗑️</button>
+      </div></td>
+    </tr>`).join('') || '<tr><td colspan="7" style="text-align:center;padding:20px;color:var(--t2)">No users found</td></tr>';
+}
+
+function filterUsers(q) { renderUsers(allUsers.filter(u=>u.name.toLowerCase().includes(q.toLowerCase())||u.email.toLowerCase().includes(q.toLowerCase()))); }
+function filterRole(r)   { renderUsers(r ? allUsers.filter(u=>u.role===r) : allUsers); }
+
+function openAddUser()  { editUserId=null; document.getElementById('uModalTitle').textContent='Add New User'; ['uName','uEmail','uPass'].forEach(id=>document.getElementById(id).value=''); document.getElementById('uRole').value='staff'; hideUErr(); document.getElementById('userModal').classList.add('show'); }
+function openEditUser(id){ const u=allUsers.find(x=>x._id===id); if(!u) return; editUserId=id; document.getElementById('uModalTitle').textContent='Edit User'; document.getElementById('uName').value=u.name; document.getElementById('uEmail').value=u.email; document.getElementById('uRole').value=u.role; document.getElementById('uPass').value=''; hideUErr(); document.getElementById('userModal').classList.add('show'); }
+function closeUserModal(){ document.getElementById('userModal').classList.remove('show'); }
+function hideUErr()     { document.getElementById('uErr').style.display='none'; }
+function showUErr(m)    { const e=document.getElementById('uErr'); e.textContent=m; e.style.display='block'; }
+
+async function saveUser() {
+  const name=document.getElementById('uName').value.trim();
+  const email=document.getElementById('uEmail').value.trim();
+  const role=document.getElementById('uRole').value;
+  const pass=document.getElementById('uPass').value;
+  if(!name||!email){ showUErr('Name and email are required.'); return; }
+  const body={name,email,role};
+  if(pass) body.password=pass;
+  if(!editUserId&&!pass){ showUErr('Password is required for new users.'); return; }
+  const url=editUserId?'/api/users/'+editUserId:'/api/users';
+  const method=editUserId?'PUT':'POST';
+  const res=await api(url,{method,body:JSON.stringify(body)});
+  const data=await res.json();
+  if(!res.ok){ showUErr(data.message||'Error'); return; }
+  closeUserModal(); loadUsers();
+}
+
+async function toggleUser(id,name) {
+  showConfirm('⚠️','Toggle Status',`Change status for ${name}?`, async()=>{
+    await api('/api/users/'+id+'/toggle',{method:'PATCH'}); loadUsers();
+  });
+}
+async function deleteUser(id,name) {
+  showConfirm('🗑️','Delete User',`Permanently delete ${name}?`, async()=>{
+    await api('/api/users/'+id,{method:'DELETE'}); loadUsers();
+  });
+}
+
+// ── MENU ─────────────────────────────────────────────────────────────────────
+async function loadMenu() {
+  const res = await api('/api/menu');
+  allMenu   = await res.json();
+  renderMenu(allMenu);
+}
+
+function renderMenu(list) {
+  document.getElementById('menuCount').textContent = allMenu.length;
+  const cats = ['All',...new Set(allMenu.map(m=>m.category))];
+  document.getElementById('catFilters').innerHTML = cats.map(c=>
+    `<button class="cat-btn${c===activeCat?' active':''}" onclick="setCat('${c}',this)">${c}</button>`
+  ).join('');
+  const filtered = activeCat==='All' ? list : list.filter(m=>m.category===activeCat);
+  document.getElementById('menuGrid').innerHTML = filtered.map(m=>
+    `<div class="mc">
+      <div class="mc-top">${m.icon||'🍽️'}</div>
+      <div class="mc-body">
+        <div class="mc-name">${m.name}</div>
+        <div class="mc-price">₹${m.price}</div>
+        <div class="mc-cat">📂 ${m.category}</div>
+        <div class="mc-acts">
+          <button class="mc-btn mc-e" onclick="editMenuItem('${m._id}')">✏️ Edit</button>
+          <button class="mc-btn mc-d" onclick="deleteMenuItem('${m._id}','${m.name}')">🗑️ Del</button>
+        </div>
+      </div>
+    </div>`
+  ).join('') || '<p style="color:var(--t2);font-size:13px;">No items found.</p>';
+}
+
+function setCat(cat){ activeCat=cat; renderMenu(allMenu); }
+function filterMenu(q){ renderMenu(allMenu.filter(m=>m.name.toLowerCase().includes(q.toLowerCase())||m.category.toLowerCase().includes(q.toLowerCase()))); }
+
+async function saveMenuItem() {
+  const name=document.getElementById('mName').value.trim();
+  const price=parseFloat(document.getElementById('mPrice').value);
+  const category=document.getElementById('mCat').value;
+  const icon=document.getElementById('mIcon').value.trim()||'🍽️';
+  const editId=document.getElementById('mEditId').value;
+  if(!name||!price){ alert('Enter name and price'); return; }
+  if(editId){
+    await api('/api/menu/'+editId,{method:'PUT',body:JSON.stringify({name,price,category,icon})});
+  } else {
+    await api('/api/menu',{method:'POST',body:JSON.stringify({name,price,category,icon})});
+  }
+  cancelMenuEdit(); loadMenu();
+}
+
+function editMenuItem(id) {
+  const m=allMenu.find(x=>x._id===id); if(!m) return;
+  document.getElementById('mName').value=m.name;
+  document.getElementById('mPrice').value=m.price;
+  document.getElementById('mCat').value=m.category;
+  document.getElementById('mIcon').value=m.icon||'';
+  document.getElementById('mEditId').value=m._id;
+  document.getElementById('mFormTitle').textContent='✏️ Edit Item';
+  document.getElementById('mCancelBtn').style.display='block';
+}
+function cancelMenuEdit() {
+  ['mName','mPrice','mIcon'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('mEditId').value='';
+  document.getElementById('mFormTitle').textContent='➕ Add Item';
+  document.getElementById('mCancelBtn').style.display='none';
+}
+async function deleteMenuItem(id,name) {
+  showConfirm('🗑️','Delete Item',`Delete "${name}" from menu?`, async()=>{
+    await api('/api/menu/'+id,{method:'DELETE'}); loadMenu();
+  });
+}
+
+// ── CONFIRM MODAL ─────────────────────────────────────────────────────────────
+function showConfirm(icon,title,msg,cb){
+  document.getElementById('ciIcon').textContent=icon;
+  document.getElementById('ciTitle').textContent=title;
+  document.getElementById('ciMsg').textContent=msg;
+  confirmCb=cb; document.getElementById('confirmModal').classList.add('show');
+}
+function closeConfirm(){ document.getElementById('confirmModal').classList.remove('show'); confirmCb=null; }
+document.getElementById('ciOk').onclick=()=>{ if(confirmCb) confirmCb(); closeConfirm(); };
+
+// ── LOGOUT ────────────────────────────────────────────────────────────────────
+function doLogout(){
+  showConfirm('🚪','Logout','Logout from the admin panel?',()=>{
+    localStorage.removeItem('ka_token');
+    localStorage.removeItem('ka_user');
+    window.eAPI.navigate('login.html');
+  });
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+loadDashboard();
+</script>
+</body>
+</html>
